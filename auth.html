@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Cadence account</title>
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #f2f2f2; --panel: #fff; --ink: #111; --muted: #666; --line: #ddd; --accent: #e8492a; --danger: #c0321a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141414; --panel: #1d1d1d; --ink: #f1f1f1; --muted: #a3a3a3; --line: #333; --danger: #ff7b5f; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px 20px; background: var(--bg); color: var(--ink); font: 15px/1.55 Inter, -apple-system, 'Segoe UI', sans-serif; }
+  main { width: min(420px, 100%); text-align: center; }
+  .logo { width: 64px; height: 64px; display: block; margin: 0 auto 18px; }
+  h1 { font: 600 34px/1.05 Oswald, Impact, sans-serif; text-transform: uppercase; margin: 0 0 10px; letter-spacing: .01em; }
+  p { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); padding: 22px; text-align: left; margin: 8px 0 18px; }
+  label { display: block; font-size: 13px; font-weight: 500; margin: 0 0 6px; }
+  input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; margin-bottom: 14px; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border: 0; background: var(--ink); color: var(--bg); font: 600 12px Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+  .btn.wide { width: 100%; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .ok { width: 46px; height: 46px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; margin: 0 auto 14px; font-size: 24px; }
+  .err { color: var(--danger); font-size: 13px; margin: -4px 0 12px; }
+  .small { font-size: 12.5px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#111"/><path d="M 76.00 29.68 A 33.0 33.0 0 1 0 76.00 70.32" fill="none" stroke="#fff" stroke-width="13"/><path d="M39.6 67.5 35.29 32.5H41.95L44.51 56.31 46.8 32.5H53.45L49.14 67.5Z" fill="#4e4e4e"/><path d="M57.95 67.5V32.52H64.71V67.5Z" fill="#b5361e"/></svg>
+
+  <section id="loading"><p>One moment…</p></section>
+
+  <section id="confirmed" hidden>
+    <div class="ok" aria-hidden="true">✓</div>
+    <h1>You're all set</h1>
+    <p>Your email is confirmed. Go back to Cadence and sign in with your email and password.</p>
+    <a class="btn" href="cadence://signed-in">Open Cadence</a>
+  </section>
+
+  <section id="reset" hidden>
+    <h1>New password</h1>
+    <p>Choose a new password for your Cadence account.</p>
+    <form class="card" id="reset-form">
+      <label for="pw1">New password</label>
+      <input id="pw1" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters">
+      <label for="pw2">Type it again</label>
+      <input id="pw2" type="password" autocomplete="new-password" minlength="6" required>
+      <div class="err" id="reset-err" role="alert" hidden></div>
+      <button class="btn wide" id="reset-btn" type="submit">Save new password</button>
+    </form>
+  </section>
+
+  <section id="reset-done" hidden>
+    <div class="ok" aria-hidden="true">✓</div>
+    <h1>Password changed</h1>
+    <p>Go back to Cadence and sign in with your new password.</p>
+    <a class="btn" href="cadence://signed-in">Open Cadence</a>
+  </section>
+
+  <section id="problem" hidden>
+    <h1>Link didn't work</h1>
+    <p id="problem-text">This link has expired or was already used.</p>
+    <p class="small">In Cadence, try signing in. If you forgot your password, choose <b>Forgot password?</b> to get a new link. Links work once and expire after a while.</p>
+  </section>
+
+  <section id="nothing" hidden>
+    <h1>Cadence</h1>
+    <p>This page finishes Cadence account emails (confirming an email or resetting a password). Open the link from your email to use it.</p>
+    <a class="btn" href="./">Download Cadence</a>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+  // Same project and public key as the app (meant to be public; the database rules protect the data).
+  const SUPABASE_URL = 'https://ivcpgaslvbgzvrbehkms.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_ShtLClHhsUIxPebnw-RJVg_pMHKUjCz';
+
+  const show = (id) => document.querySelectorAll('main > section').forEach((s) => { s.hidden = s.id !== id; });
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const query = new URLSearchParams(location.search);
+  const get = (k) => hash.get(k) || query.get(k);
+  // Keep the sign-in tokens out of the address bar and browser history.
+  if (location.hash || location.search) history.replaceState(null, '', location.pathname);
+
+  const error = get('error_description') || get('error');
+  const type = get('type');
+  const access_token = get('access_token');
+  const refresh_token = get('refresh_token');
+
+  if (error) {
+    document.getElementById('problem-text').textContent = /expired|invalid/i.test(error) ? 'This link has expired or was already used.' : error.replace(/\+/g, ' ');
+    show('problem');
+  } else if (type === 'recovery' && access_token) {
+    show('reset');
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    const form = document.getElementById('reset-form');
+    const err = document.getElementById('reset-err');
+    const btn = document.getElementById('reset-btn');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      const a = document.getElementById('pw1').value, b = document.getElementById('pw2').value;
+      if (a.length < 6) { err.textContent = 'Use at least 6 characters.'; err.hidden = false; return; }
+      if (a !== b) { err.textContent = 'The two passwords don’t match.'; err.hidden = false; return; }
+      btn.disabled = true; btn.textContent = 'Saving…';
+      try {
+        const s = await sb.auth.setSession({ access_token, refresh_token: refresh_token || '' });
+        if (s.error) throw s.error;
+        const u = await sb.auth.updateUser({ password: a });
+        if (u.error) throw u.error;
+        await sb.auth.signOut({ scope: 'local' });
+        show('reset-done');
+      } catch (x) {
+        const m = String(x && x.message || x);
+        err.textContent = /expired|invalid|jwt/i.test(m) ? 'This link has expired. In Cadence, choose “Forgot password?” to get a new one.'
+          : /different from the old/i.test(m) ? 'Choose a password different from your old one.'
+          : /fetch|network/i.test(m) ? 'Couldn’t reach Cadence’s server. Check your internet connection and try again.' : m;
+        err.hidden = false; btn.disabled = false; btn.textContent = 'Save new password';
+      }
+    });
+  } else if (access_token || get('code') || ['signup', 'invite', 'magiclink', 'email_change', 'email'].includes(type)) {
+    show('confirmed');
+  } else {
+    show('nothing');
+  }
+</script>
+</body>
+</html>

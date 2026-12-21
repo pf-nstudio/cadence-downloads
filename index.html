@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download Cadence · Practice Journal</title>
+<meta name="description" content="Cadence is a practice journal for musicians: log practice, plan sessions, track pieces, and share progress with your teacher.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #f2f2f2; --panel: #fff; --ink: #111; --muted: #666; --line: #ddd; --accent: #e8492a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141414; --panel: #1d1d1d; --ink: #f1f1f1; --muted: #a3a3a3; --line: #333; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 Inter, -apple-system, 'Segoe UI', sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 64px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  header svg { width: 60px; height: 60px; flex: none; }
+  h1 { font: 600 44px/1 Oswald, Impact, sans-serif; text-transform: uppercase; margin: 0; }
+  .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+  .lede { font-size: 17px; margin: 0 0 28px; max-width: 600px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .dl { display: block; background: var(--panel); border: 1px solid var(--line); padding: 18px; color: var(--ink); text-decoration: none; }
+  .dl:hover { border-color: var(--ink); }
+  .dl.pick { border: 2px solid var(--accent); }
+  .dl b { display: block; font: 600 20px Oswald, sans-serif; text-transform: uppercase; }
+  .dl span { display: block; font-size: 13px; color: var(--muted); }
+  .dl em { display: inline-block; margin-top: 10px; font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .ver { font-size: 13px; color: var(--muted); margin: 0 0 36px; }
+  h2 { font: 600 22px Oswald, sans-serif; text-transform: uppercase; margin: 32px 0 10px; }
+  ol { padding-left: 20px; margin: 0; }
+  li { margin-bottom: 6px; }
+  a { color: inherit; }
+  code { font-size: 13px; background: var(--panel); border: 1px solid var(--line); padding: 1px 5px; }
+  footer { margin-top: 44px; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#111"/><path d="M 76.00 29.68 A 33.0 33.0 0 1 0 76.00 70.32" fill="none" stroke="#fff" stroke-width="13"/><path d="M39.6 67.5 35.29 32.5H41.95L44.51 56.31 46.8 32.5H53.45L49.14 67.5Z" fill="#4e4e4e"/><path d="M57.95 67.5V32.52H64.71V67.5Z" fill="#b5361e"/></svg>
+    <div><h1>Cadence</h1><p class="sub">Practice journal for musicians</p></div>
+  </header>
+  <p class="lede">Log your practice, plan sessions, track your pieces and tempos, and share your progress with your teacher. Includes a metronome, speed builder, tuner, recorder and music stand. Works offline.</p>
+
+  <div class="grid" id="buttons">
+    <a class="dl" id="mac-arm" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest"><b>Mac · Apple chip</b><span>M1, M2, M3, M4 and newer</span><em>Download</em></a>
+    <a class="dl" id="mac-intel" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest"><b>Mac · Intel</b><span>Older Macs with an Intel processor</span><em>Download</em></a>
+    <a class="dl" id="win" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest"><b>Windows</b><span>Windows 10 and 11 (64-bit)</span><em>Download</em></a>
+  </div>
+  <p class="ver" id="ver">Not sure which Mac you have? Apple menu → About This Mac: “Chip: Apple M…” means Apple chip; “Processor: Intel” means Intel. Needs macOS 11 or later.</p>
+
+  <h2>Opening it the first time</h2>
+  <p><b>Mac:</b></p>
+  <ol>
+    <li>Open the downloaded file and drag <b>Cadence</b> into <b>Applications</b>.</li>
+    <li>In Applications, <b>right-click</b> (or Control-click) Cadence and choose <b>Open</b>, then <b>Open</b> again. You only do this once per version.</li>
+    <li>If your Mac still won't open it: System Settings → Privacy &amp; Security → scroll down → <b>Open Anyway</b>.</li>
+  </ol>
+  <p style="margin-top:14px"><b>Windows:</b></p>
+  <ol>
+    <li>Run <code>Cadence-Setup.exe</code>.</li>
+    <li>If you see “Windows protected your PC”, click <b>More info</b>, then <b>Run anyway</b>.</li>
+    <li>Cadence installs and opens. It updates itself when a new version is out.</li>
+  </ol>
+
+  <footer>Your journal is stored on your computer and backed up to your Cadence account. It's shared only with teachers you connect to. All versions: <a href="https://github.com/pf-nstudio/cadence-downloads/releases">releases</a>.</footer>
+</main>
+<script>
+  // Point each button at the newest release's file, and highlight the one for this computer.
+  (async () => {
+    const ua = navigator.userAgent;
+    const pick = /Windows/.test(ua) ? 'win' : /Mac/.test(ua) ? 'mac-arm' : null;
+    if (pick) document.getElementById(pick).classList.add('pick');
+    try {
+      const r = await fetch('https://api.github.com/repos/pf-nstudio/cadence-downloads/releases/latest');
+      if (!r.ok) return;
+      const rel = await r.json();
+      const find = (end) => (rel.assets || []).find((a) => a.name.endsWith(end));
+      const set = (id, a) => { if (a) document.getElementById(id).href = a.browser_download_url; };
+      set('mac-arm', find('-arm64.dmg')); set('mac-intel', find('-x64.dmg')); set('win', find('.exe'));
+      const v = rel.tag_name.replace(/^v/, '');
+      const d = new Date(rel.published_at).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+      document.getElementById('ver').insertAdjacentText('afterbegin', `Version ${v}, released ${d}. `);
+    } catch {}
+  })();
+</script>
+</body>
+</html>
