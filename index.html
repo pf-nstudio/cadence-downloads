@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cadence, a practice journal for music students</title>
+<title>Cadence (trial version), a practice journal for music students</title>
 <meta name="description" content="Log what you practise, see your week add up, and share it with your teacher. Free for Mac and Windows.">
 <link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,7 +42,16 @@
   .others { font-size: 14.5px; color: var(--graphite); margin: 16px 0 0; }
   .phone { font-size: 17px; background: var(--white); border-left: 3px solid var(--red); padding: 14px 16px; margin: 0; max-width: 30rem; }
   .others a { color: var(--ink); }
-  .shot { margin: 0 calc(50% - 50vw) 0 0; }
+  .shot { margin: 0 calc(50% - 50vw) 0 0; position: relative; }
+  /* A die-cut sticker slapped across the screenshot's corner */
+  .sticker { position: absolute; top: -26px; left: -30px; z-index: 2; transform: rotate(-7deg);
+    background: #ffd21f; color: var(--ink); padding: 12px 20px 11px; border-radius: 10px;
+    box-shadow: 0 1px 0 rgba(0,0,0,.25), 0 6px 14px -6px rgba(0,0,0,.45);
+    text-align: center; line-height: 1; pointer-events: none; }
+  .sticker::after { content: ''; position: absolute; inset: 5px; border: 1.5px dashed rgba(0,0,0,.35); border-radius: 6px; }
+  .sticker b { display: block; font: 500 30px/1 Oswald, 'Arial Narrow', sans-serif; letter-spacing: .01em; }
+  .sticker span { display: block; font-size: 12px; font-weight: 600; margin-top: 5px; }
+  .trial { font-size: 15px; margin: 0 0 24px; max-width: 30rem; padding-left: 12px; border-left: 3px solid #ffd21f; }
   .shot img { display: block; width: 100%; max-width: 1360px; height: auto; border: 1px solid var(--ink); background: var(--white); }
 
   /* What's in it: a plain definition list on a ruled grid */
@@ -74,6 +83,9 @@
     .wrap { padding: 0 20px; }
     .hero { grid-template-columns: 1fr; gap: 40px; padding: 36px 0 56px; }
     .shot { margin: 0 -20px; }
+    .sticker { top: -20px; left: 14px; padding: 9px 14px 8px; }
+    .sticker b { font-size: 22px; }
+    .sticker span { font-size: 11px; }
     .shot img { border-left: 0; border-right: 0; }
     section.more { grid-template-columns: 1fr; gap: 16px; }
     dl { grid-template-columns: 1fr; }
@@ -92,7 +104,8 @@
       <div>
         <h1>A practice journal for music students</h1>
         <p class="lede">Write down what you practised and for how long, watch your week add up, and share it with your teacher. They can leave notes and set what to work on next. A metronome, tuner and recorder are built in, and it works without internet.</p>
-        <a class="get" id="get" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest">Download Cadence<small id="get-sub">Free, for Mac and Windows</small></a>
+        <p class="trial"><b>This is a trial version.</b> Cadence is still being built, so things may change between versions. Your journal is kept safe through updates.</p>
+        <a class="get" id="get" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest">Download Cadence<small id="get-sub">Free trial version, for Mac and Windows</small></a>
         <p class="others" id="others">
           Also for <a id="l-arm" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest">Mac with an Apple chip</a>,
           <a id="l-intel" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest">Mac with Intel</a>
@@ -100,6 +113,7 @@
         </p>
       </div>
       <figure class="shot" style="margin-top:0;margin-bottom:0">
+        <div class="sticker" aria-hidden="true"><b>Trial version</b><span>Still being built</span></div>
         <img src="img/cadence-today.jpg" srcset="img/cadence-today.jpg 1360w, img/cadence-today-2x.jpg 2720w" sizes="(max-width: 900px) 100vw, 60vw" width="1360" height="800"
              alt="Cadence on a Saturday evening: two assignments from a teacher, 3 hours 15 minutes practised this week against a 3-hour goal, and tonight's plan to run Clair de lune top to bottom.">
       </figure>
@@ -144,7 +158,7 @@
   </main>
 
   <footer>
-    <p>Cadence is free. Your journal is shared only with the teachers you connect to, and you can delete your account at any time from your profile.</p>
+    <p>Cadence is a free trial version and still changing. Your journal is shared only with the teachers you connect to, and you can delete your account at any time from your profile.</p>
     <p id="ver"><a href="https://github.com/pf-nstudio/cadence-downloads/releases">All versions</a></p>
   </footer>
 </div>
@@ -180,18 +194,18 @@
       const a = asset('-arm64.dmg');
       if (a) get.href = a.browser_download_url;
       get.firstChild.nodeValue = 'Download for Mac';
-      sub.textContent = v ? `Version ${v}, for Macs with an Apple chip` : 'For Macs with an Apple chip';
+      sub.textContent = v ? `Trial version ${v}, for Macs with an Apple chip` : 'Trial version, for Macs with an Apple chip';
       document.getElementById('others').innerHTML = 'Older Mac with an Intel processor? <a href="' + document.getElementById('l-intel').href + '">Download for Intel</a>. Also for <a href="' + document.getElementById('l-win').href + '">Windows</a>.';
     } else if (os === 'win') {
       const a = asset('.exe');
       if (a) get.href = a.browser_download_url;
       get.firstChild.nodeValue = 'Download for Windows';
-      sub.textContent = v ? `Version ${v}, for Windows 10 and 11` : 'For Windows 10 and 11';
+      sub.textContent = v ? `Trial version ${v}, for Windows 10 and 11` : 'Trial version, for Windows 10 and 11';
       document.getElementById('others').innerHTML = 'Also for Mac with an <a href="' + document.getElementById('l-arm').href + '">Apple chip</a> or <a href="' + document.getElementById('l-intel').href + '">Intel</a>.';
     }
     if (v) {
       const d = new Date(rel.published_at).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
-      document.getElementById('ver').insertAdjacentText('afterbegin', `Version ${v}, released ${d}. `);
+      document.getElementById('ver').insertAdjacentText('afterbegin', `Trial version ${v}, released ${d}. `);
     }
   })();
 </script>
