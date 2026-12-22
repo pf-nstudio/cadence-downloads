@@ -3,87 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Download Cadence · Practice Journal</title>
-<meta name="description" content="Cadence is a practice journal for musicians: log practice, plan sessions, track pieces, and share progress with your teacher.">
+<title>Cadence, a practice journal for music students</title>
+<meta name="description" content="Log what you practise, see your week add up, and share it with your teacher. Free for Mac and Windows.">
 <link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@500&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #f2f2f2; --panel: #fff; --ink: #111; --muted: #666; --line: #ddd; --accent: #e8492a; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #141414; --panel: #1d1d1d; --ink: #f1f1f1; --muted: #a3a3a3; --line: #333; } }
+  :root {
+    --paper: #f2f2f2;   /* the app's own background */
+    --ink: #000;
+    --graphite: #5f5f5f;
+    --rule: #d0d0d0;
+    --white: #fff;
+    --red: #e8492a;     /* Cadence red, used once: the download button */
+    --red-deep: #c93b1f;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 Inter, -apple-system, 'Segoe UI', sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 64px; }
-  header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
-  header svg { width: 60px; height: 60px; flex: none; }
-  h1 { font: 600 44px/1 Oswald, Impact, sans-serif; text-transform: uppercase; margin: 0; }
-  .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
-  .lede { font-size: 17px; margin: 0 0 28px; max-width: 600px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
-  .dl { display: block; background: var(--panel); border: 1px solid var(--line); padding: 18px; color: var(--ink); text-decoration: none; }
-  .dl:hover { border-color: var(--ink); }
-  .dl.pick { border: 2px solid var(--accent); }
-  .dl b { display: block; font: 600 20px Oswald, sans-serif; text-transform: uppercase; }
-  .dl span { display: block; font-size: 13px; color: var(--muted); }
-  .dl em { display: inline-block; margin-top: 10px; font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-  .ver { font-size: 13px; color: var(--muted); margin: 0 0 36px; }
-  h2 { font: 600 22px Oswald, sans-serif; text-transform: uppercase; margin: 32px 0 10px; }
-  ol { padding-left: 20px; margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { overflow-x: clip; } /* the screenshot runs off the right edge on purpose */
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 Inter, -apple-system, 'Segoe UI', sans-serif; }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+  header.top { padding: 28px 0 0; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 17px; }
+  .brand svg { width: 30px; height: 30px; }
+
+  /* Hero: words on the left, the actual app running off the right edge */
+  .hero { display: grid; grid-template-columns: minmax(0, 31rem) minmax(0, 1fr); gap: 56px; align-items: center; padding: 56px 0 88px; }
+  h1 { font: 500 clamp(44px, 5.4vw, 72px)/1.02 Oswald, 'Arial Narrow', sans-serif; letter-spacing: -.005em; margin: 0 0 24px; }
+  .lede { font-size: 19px; line-height: 1.55; margin: 0 0 32px; max-width: 30rem; }
+  .get { display: inline-block; background: var(--red); color: var(--white); text-decoration: none; font-weight: 600; font-size: 17px; padding: 16px 26px; }
+  .get:hover { background: var(--red-deep); }
+  .get small { display: block; font-weight: 400; font-size: 13px; opacity: .9; margin-top: 2px; }
+  .others { font-size: 14.5px; color: var(--graphite); margin: 16px 0 0; }
+  .phone { font-size: 17px; background: var(--white); border-left: 3px solid var(--red); padding: 14px 16px; margin: 0; max-width: 30rem; }
+  .others a { color: var(--ink); }
+  .shot { margin: 0 calc(50% - 50vw) 0 0; }
+  .shot img { display: block; width: 100%; max-width: 1360px; height: auto; border: 1px solid var(--ink); background: var(--white); }
+
+  /* What's in it: a plain definition list on a ruled grid */
+  section.more { border-top: 1px solid var(--ink); padding: 40px 0 72px; display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 32px; }
+  h2 { font: 600 17px/1.4 Inter, sans-serif; margin: 0; }
+  dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+  dl div { padding: 16px 0 18px; border-top: 1px solid var(--rule); }
+  dl div:nth-child(-n+2) { border-top: 0; padding-top: 0; }
+  dt { font-weight: 600; margin-bottom: 4px; }
+  dd { margin: 0; color: var(--graphite); font-size: 15.5px; line-height: 1.55; max-width: 34rem; }
+
+  /* First time opening: one expandable block per computer */
+  details { border-top: 1px solid var(--rule); }
+  details:last-of-type { border-bottom: 1px solid var(--rule); }
+  summary { cursor: pointer; padding: 16px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-weight: 400; color: var(--graphite); }
+  details[open] summary::after { content: '–'; }
+  ol { margin: 0 0 20px; padding-left: 22px; max-width: 40rem; }
   li { margin-bottom: 6px; }
-  a { color: inherit; }
-  code { font-size: 13px; background: var(--panel); border: 1px solid var(--line); padding: 1px 5px; }
-  footer { margin-top: 44px; font-size: 12.5px; color: var(--muted); }
+  li::marker { color: var(--graphite); }
+  .note { font-size: 14.5px; color: var(--graphite); margin: 0 0 20px; max-width: 40rem; }
+  code { font: 14px/1 ui-monospace, Menlo, monospace; background: var(--white); border: 1px solid var(--rule); padding: 2px 5px; }
+
+  footer { border-top: 1px solid var(--ink); padding: 28px 0 48px; font-size: 14.5px; color: var(--graphite); display: flex; flex-wrap: wrap; gap: 12px 40px; justify-content: space-between; }
+  footer p { margin: 0; max-width: 40rem; }
+
+  @media (max-width: 900px) {
+    .wrap { padding: 0 20px; }
+    .hero { grid-template-columns: 1fr; gap: 40px; padding: 36px 0 56px; }
+    .shot { margin: 0 -20px; }
+    .shot img { border-left: 0; border-right: 0; }
+    section.more { grid-template-columns: 1fr; gap: 16px; }
+    dl { grid-template-columns: 1fr; }
+    dl div:nth-child(2) { border-top: 1px solid var(--rule); padding-top: 16px; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#111"/><path d="M 76.00 29.68 A 33.0 33.0 0 1 0 76.00 70.32" fill="none" stroke="#fff" stroke-width="13"/><path d="M39.6 67.5 35.29 32.5H41.95L44.51 56.31 46.8 32.5H53.45L49.14 67.5Z" fill="#4e4e4e"/><path d="M57.95 67.5V32.52H64.71V67.5Z" fill="#b5361e"/></svg>
-    <div><h1>Cadence</h1><p class="sub">Practice journal for musicians</p></div>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#000"/><path d="M 76.00 29.68 A 33.0 33.0 0 1 0 76.00 70.32" fill="none" stroke="#fff" stroke-width="13"/><path d="M39.6 67.5 35.29 32.5H41.95L44.51 56.31 46.8 32.5H53.45L49.14 67.5Z" fill="#4e4e4e"/><path d="M57.95 67.5V32.52H64.71V67.5Z" fill="#b5361e"/></svg>Cadence</a>
   </header>
-  <p class="lede">Log your practice, plan sessions, track your pieces and tempos, and share your progress with your teacher. Includes a metronome, speed builder, tuner, recorder and music stand. Works offline.</p>
 
-  <div class="grid" id="buttons">
-    <a class="dl" id="mac-arm" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest"><b>Mac · Apple chip</b><span>M1, M2, M3, M4 and newer</span><em>Download</em></a>
-    <a class="dl" id="mac-intel" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest"><b>Mac · Intel</b><span>Older Macs with an Intel processor</span><em>Download</em></a>
-    <a class="dl" id="win" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest"><b>Windows</b><span>Windows 10 and 11 (64-bit)</span><em>Download</em></a>
-  </div>
-  <p class="ver" id="ver">Not sure which Mac you have? Apple menu → About This Mac: “Chip: Apple M…” means Apple chip; “Processor: Intel” means Intel. Needs macOS 11 or later.</p>
+  <main>
+    <section class="hero">
+      <div>
+        <h1>A practice journal for music students</h1>
+        <p class="lede">Write down what you practised and for how long, watch your week add up, and share it with your teacher. They can leave notes and set what to work on next. A metronome, tuner and recorder are built in, and it works without internet.</p>
+        <a class="get" id="get" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest">Download Cadence<small id="get-sub">Free, for Mac and Windows</small></a>
+        <p class="others" id="others">
+          Also for <a id="l-arm" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest">Mac with an Apple chip</a>,
+          <a id="l-intel" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest">Mac with Intel</a>
+          and <a id="l-win" href="https://github.com/pf-nstudio/cadence-downloads/releases/latest">Windows</a>.
+        </p>
+      </div>
+      <figure class="shot" style="margin-top:0;margin-bottom:0">
+        <img src="img/cadence-today.jpg" srcset="img/cadence-today.jpg 1360w, img/cadence-today-2x.jpg 2720w" sizes="(max-width: 900px) 100vw, 60vw" width="1360" height="800"
+             alt="Cadence on a Saturday evening: two assignments from a teacher, 3 hours 15 minutes practised this week against a 3-hour goal, and tonight's plan to run Clair de lune top to bottom.">
+      </figure>
+    </section>
 
-  <h2>Opening it the first time</h2>
-  <p><b>Mac:</b></p>
-  <ol>
-    <li>Open the downloaded file and drag <b>Cadence</b> into <b>Applications</b>.</li>
-    <li>Open Cadence. Your Mac says it can't check it for malicious software; click <b>Done</b> (or <b>OK</b>).</li>
-    <li>Go to <b>System Settings → Privacy &amp; Security</b>, scroll down, click <b>Open Anyway</b> next to Cadence, and enter your password. You only do this once per version.</li>
-    <li>On macOS 14 Sonoma or older you can instead <b>right-click</b> Cadence in Applications and choose <b>Open</b>.</li>
-  </ol>
-  <p style="margin-top:14px"><b>Windows:</b></p>
-  <ol>
-    <li>Run <code>Cadence-Setup.exe</code>.</li>
-    <li>If you see “Windows protected your PC”, click <b>More info</b>, then <b>Run anyway</b>.</li>
-    <li>Cadence installs and opens. It updates itself when a new version is out.</li>
-  </ol>
+    <section class="more" aria-labelledby="in-it">
+      <h2 id="in-it">What's in it</h2>
+      <dl>
+        <div><dt>Journal</dt><dd>Log each session: minutes, what you worked on, the tempo you reached, how it felt. Add a photo or video.</dd></div>
+        <div><dt>Your teacher</dt><dd>Enter your teacher's code to share your practice with them. Their notes and assignments show up on your Today page.</dd></div>
+        <div><dt>Plan and goals</dt><dd>Plan your next sessions and set a weekly goal in minutes or hours.</dd></div>
+        <div><dt>Practice tools</dt><dd>Metronome with odd meters and accents, a speed builder, tuner, recorder, and a stand for your sheet music.</dd></div>
+        <div><dt>Progress</dt><dd>Tempo history for each piece, a practice calendar, and countdowns to your next performance.</dd></div>
+        <div><dt>Your account</dt><dd>Your journal lives on your computer and is backed up to your account, so it comes back when you sign in on another one.</dd></div>
+      </dl>
+    </section>
 
-  <footer>Your journal is stored on your computer and backed up to your Cadence account. It's shared only with teachers you connect to. All versions: <a href="https://github.com/pf-nstudio/cadence-downloads/releases">releases</a>.</footer>
-</main>
+    <section class="more" aria-labelledby="first">
+      <h2 id="first">Opening it the first time</h2>
+      <div>
+        <p class="note">Cadence isn't sold through an app store, so your computer asks you to confirm the first time you open each new version.</p>
+        <details id="d-mac">
+          <summary>On a Mac</summary>
+          <ol>
+            <li>Open the downloaded file and drag Cadence into Applications.</li>
+            <li>Open Cadence. When your Mac says it can't check it for malicious software, click Done.</li>
+            <li>Open System Settings, then Privacy &amp; Security. Scroll down and click Open Anyway next to Cadence, then enter your password.</li>
+          </ol>
+          <p class="note">On macOS 14 Sonoma or older, you can instead right-click Cadence in Applications and choose Open. Cadence needs macOS 11 or later. To check your chip, open the Apple menu and choose About This Mac: "Apple M" means Apple chip, "Intel" means Intel.</p>
+        </details>
+        <details id="d-win">
+          <summary>On Windows</summary>
+          <ol>
+            <li>Run the downloaded <code>Cadence-Setup</code> file.</li>
+            <li>If you see "Windows protected your PC", click More info, then Run anyway.</li>
+            <li>Cadence installs and opens. New versions install themselves when you quit it.</li>
+          </ol>
+          <p class="note">For Windows 10 and 11, 64-bit.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Cadence is free. Your journal is shared only with the teachers you connect to, and you can delete your account at any time from your profile.</p>
+    <p id="ver"><a href="https://github.com/pf-nstudio/cadence-downloads/releases">All versions</a></p>
+  </footer>
+</div>
+
 <script>
-  // Point each button at the newest release's file, and highlight the one for this computer.
+  // Point the big button at the right file for this computer, and open its first-time steps.
   (async () => {
     const ua = navigator.userAgent;
-    const pick = /Windows/.test(ua) ? 'win' : /Mac/.test(ua) ? 'mac-arm' : null;
-    if (pick) document.getElementById(pick).classList.add('pick');
+    // iPads can report themselves as Macs; touch support gives them away.
+    const phone = /iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const os = phone ? 'phone' : /Windows/.test(ua) ? 'win' : /Macintosh|Mac OS X/.test(ua) ? 'mac' : null;
+    const open = document.getElementById(os === 'win' ? 'd-win' : 'd-mac');
+    if (open) open.open = true;
+    let rel = null;
     try {
       const r = await fetch('https://api.github.com/repos/pf-nstudio/cadence-downloads/releases/latest');
-      if (!r.ok) return;
-      const rel = await r.json();
-      const find = (end) => (rel.assets || []).find((a) => a.name.endsWith(end));
-      const set = (id, a) => { if (a) document.getElementById(id).href = a.browser_download_url; };
-      set('mac-arm', find('-arm64.dmg')); set('mac-intel', find('-x64.dmg')); set('win', find('.exe'));
-      const v = rel.tag_name.replace(/^v/, '');
+      if (r.ok) rel = await r.json();
+    } catch (e) {}
+    const asset = (end) => rel && (rel.assets || []).find((a) => a.name.endsWith(end));
+    const link = (id, a) => { if (a) document.getElementById(id).href = a.browser_download_url; };
+    link('l-arm', asset('-arm64.dmg')); link('l-intel', asset('-x64.dmg')); link('l-win', asset('.exe'));
+
+    const get = document.getElementById('get'), sub = document.getElementById('get-sub');
+    const v = rel ? rel.tag_name.replace(/^v/, '') : null;
+    if (os === 'phone') {
+      const p = document.createElement('p');
+      p.className = 'phone';
+      p.textContent = 'Cadence runs on Mac and Windows computers. Open this page on your computer to download it.';
+      get.replaceWith(p);
+      document.getElementById('others').textContent = 'There’s no phone or tablet version yet.';
+    } else if (os === 'mac') {
+      // Browsers can't reliably tell Apple chips from Intel; Apple chip is the safe default for newer Macs.
+      const a = asset('-arm64.dmg');
+      if (a) get.href = a.browser_download_url;
+      get.firstChild.nodeValue = 'Download for Mac';
+      sub.textContent = v ? `Version ${v}, for Macs with an Apple chip` : 'For Macs with an Apple chip';
+      document.getElementById('others').innerHTML = 'Older Mac with an Intel processor? <a href="' + document.getElementById('l-intel').href + '">Download for Intel</a>. Also for <a href="' + document.getElementById('l-win').href + '">Windows</a>.';
+    } else if (os === 'win') {
+      const a = asset('.exe');
+      if (a) get.href = a.browser_download_url;
+      get.firstChild.nodeValue = 'Download for Windows';
+      sub.textContent = v ? `Version ${v}, for Windows 10 and 11` : 'For Windows 10 and 11';
+      document.getElementById('others').innerHTML = 'Also for Mac with an <a href="' + document.getElementById('l-arm').href + '">Apple chip</a> or <a href="' + document.getElementById('l-intel').href + '">Intel</a>.';
+    }
+    if (v) {
       const d = new Date(rel.published_at).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
       document.getElementById('ver').insertAdjacentText('afterbegin', `Version ${v}, released ${d}. `);
-    } catch {}
+    }
   })();
 </script>
 </body>
